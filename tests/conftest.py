@@ -1,19 +1,20 @@
 import os
+
 import pytest
 from selenium import webdriver
 
 
+# one chrome per test, closed even if the test fails
 @pytest.fixture
 def driver():
     options = webdriver.ChromeOptions()
-    options.add_argument("--window-size=1280,900")   # same desktop size as before
+    options.add_argument("--window-size=1280,900")
 
-    # GitHub Actions sets an environment variable CI=true on its runners.
-    # If we're there, run Chrome without a window.
+    # github runner has no display, so run headless there
     if os.getenv("CI"):
         options.add_argument("--headless=new")
-        options.add_argument("--no-sandbox")             # needed inside CI containers
-        options.add_argument("--disable-dev-shm-usage")  # avoids crashes from small shared memory
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
 
     browser = webdriver.Chrome(options=options)
     yield browser
