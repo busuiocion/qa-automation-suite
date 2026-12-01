@@ -25,5 +25,8 @@ def test_page_basics(driver, path):
     desc = driver.find_elements(By.CSS_SELECTOR, 'meta[name="description"]')
     assert desc and desc[0].get_attribute("content").strip(), f"{path}: missing meta description"
 
-    skip = driver.find_elements(By.CSS_SELECTOR, "a.skip-link")
-    assert skip, f"{path}: no skip link"
+    # skip link only needed when there's a nav to skip past,
+    # the sample report and checklist are standalone docs with no nav
+    if driver.find_elements(By.TAG_NAME, "nav"):
+        skip = driver.find_elements(By.CSS_SELECTOR, "a.skip-link")
+        assert skip, f"{path}: has a nav but no skip link"
