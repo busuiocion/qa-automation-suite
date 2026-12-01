@@ -1,15 +1,13 @@
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
-
-from sitepages import BASE_URL
+from pages.home_page import HomePage
 
 
-# click Services in the main nav and make sure we land on the services page
+# main nav takes you to the services page
 def test_services_link_opens_services_page(driver):
-    driver.get(BASE_URL)
-    driver.find_element(By.LINK_TEXT, "Services").click()
+    services = HomePage(driver).open().go_to_services()
+    assert services.is_open()
 
-    # wait for navigation instead of sleeping
-    WebDriverWait(driver, 10).until(EC.url_contains("/services"))
-    assert "/services" in driver.current_url
+
+# homepage has a real heading, not an empty h1
+def test_homepage_heading_not_empty(driver):
+    heading = HomePage(driver).open().heading_text()
+    assert heading.strip()
