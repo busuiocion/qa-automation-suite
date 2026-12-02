@@ -3,5 +3,8 @@
     "name@",
     "name@domain",
     "two@@example.com",
-    "name @example.com"
-  ]
+    "name @example.com",
+    "@example.com",
+    "name@.com",
+    "name@exa mple.com"
+]
