@@ -1,6 +1,7 @@
 import os
 
 import pytest
+import requests
 from selenium import webdriver
 
 
@@ -19,3 +20,10 @@ def driver():
     browser = webdriver.Chrome(options=options)
     yield browser
     browser.quit()
+
+# one http session for all API tests, reuses the connection so they run faster
+@pytest.fixture(scope="session")
+def api():
+    with requests.Session() as session:
+        session.headers["Accept"] = "application/json"
+        yield session
