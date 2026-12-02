@@ -1,6 +1,8 @@
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
+from pages.nav_menu import NavMenu
+
 BASE_URL = "https://conformaccess.net"
 
 
@@ -8,9 +10,11 @@ BASE_URL = "https://conformaccess.net"
 class BasePage:
     path = "/"
 
+    # every page gets the nav menu, it's on all of them
     def __init__(self, driver, timeout=10):
         self.driver = driver
         self.wait = WebDriverWait(driver, timeout)
+        self.nav = NavMenu(driver, timeout)
 
     def open(self):
         self.driver.get(BASE_URL + self.path)
