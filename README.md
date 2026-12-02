@@ -2,11 +2,23 @@
 
 ![Tests](https://github.com/busuiocion/qa-automation-suite/actions/workflows/tests.yml/badge.svg)
 
-Practice project for test automation in Python. API, UI and accessibility tests, run with GitHub Actions on every push.
+Practice project for test automation in Python. UI, API and accessibility tests, run with GitHub Actions on every push and pull request.
 
-- API tests use requests against JSONPlaceholder
-- UI tests use Selenium against conformaccess.net
-- Accessibility tests run axe-core on a few pages of the same site and fail on any WCAG 2.2 A/AA violation
+## What's covered
+
+- UI tests with Selenium, built on the Page Object Model: navigation, mobile menu, FAQ, contact form validation
+- Basic checks on every page in the sitemap: title, `lang`, one h1, meta description, skip link
+- Accessibility: axe-core on every page at desktop and mobile size, fails on any WCAG 2.2 A/AA violation
+- API tests with requests against JSONPlaceholder
+
+## Layout
+
+```
+pages/          page objects and shared components (nav menu, FAQ, contact form)
+tests/          test files, fixtures in conftest.py
+tests/data/     test data used by data-driven tests
+config.py       base URLs, can be overridden with env vars
+```
 
 ## Running it
 
@@ -17,10 +29,16 @@ pip install -r requirements.txt
 pytest -v
 ```
 
-Chrome runs headless when `CI` is set, so `CI=true pytest -v` runs it the same way as GitHub Actions.
+Some useful variations:
+
+```bash
+CI=true pytest -v                       # headless, same as GitHub Actions
+pytest tests/test_contact_form.py -v    # one file
+BASE_URL=https://staging.example.com pytest   # another environment
+```
 
 ## Notes
 
-axe only catches part of accessibility issues, so this doesn't replace manual testing with a keyboard and screen readers. It's mainly here to catch regressions.
-
-To add a page to the accessibility check, add its path to `PAGES` in `tests/test_accessibility.py`.
+- The contact form tests never send a real message. They only submit invalid data or use a stubbed request.
+- axe only catches part of accessibility issues, so this doesn't replace manual testing with a keyboard and screen readers.
+- To add a test case for invalid emails, add a line to `tests/data/invalid_emails.json`.
