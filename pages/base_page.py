@@ -1,9 +1,8 @@
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
-
+from config import BASE_URL
 from pages.nav_menu import NavMenu
 
-BASE_URL = "https://conformaccess.net"
 
 
 # shared stuff every page needs: opening it, and finding/clicking with a wait built in

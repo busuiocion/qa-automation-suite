@@ -1,9 +1,8 @@
 from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
-
+from config import BASE_URL
 import requests
 
-BASE_URL = "https://conformaccess.net"
 
 
 # pull every page path from sitemap.xml so new pages get tested automatically
