@@ -8,16 +8,22 @@ Practice project for test automation in Python. UI, API and accessibility tests,
 
 - UI tests with Selenium, built on the Page Object Model: navigation, mobile menu, FAQ, contact form validation
 - Basic checks on every page in the sitemap: title, `lang`, one h1, meta description, skip link
+- Broken link check on every page in the sitemap
 - Accessibility: axe-core on every page at desktop and mobile size, fails on any WCAG 2.2 A/AA violation
-- API tests with requests against JSONPlaceholder
+- API tests with requests, through small client classes:
+  - JSONPlaceholder: full CRUD, PUT vs PATCH, JSON schema contract checks, 404s, nested resources, response time
+  - restful-booker: token auth, a fresh booking per test with cleanup, rejects bad passwords and bad tokens
+- Every PR runs the tests and an automated code review in GitHub Actions
 
 ## Layout
 
 ```
 pages/          page objects and shared components (nav menu, FAQ, contact form)
+clients/        api clients, one base class plus one per api
 tests/          test files, fixtures in conftest.py
 tests/data/     test data used by data-driven tests
-config.py       base URLs, can be overridden with env vars
+tests/schemas/  json schemas for api contract checks
+config.py       base urls and credentials, can be overridden with env vars
 ```
 
 ## Running it
