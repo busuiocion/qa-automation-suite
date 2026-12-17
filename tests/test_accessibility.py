@@ -1,5 +1,6 @@
 import pytest
 from axe_selenium_python import Axe
+from selenium.webdriver.support.ui import WebDriverWait
 
 from sitepages import BASE_URL, get_site_pages
 
@@ -16,6 +17,11 @@ VIEWPORTS = {"desktop": (1280, 900), "mobile": (375, 812)}
 def test_no_axe_violations(driver, path, viewport):
     driver.set_window_size(*VIEWPORTS[viewport])
     driver.get(BASE_URL + path)
+
+    # wait for entrance animations (fade-ins) to finish, mid-fade colors give false contrast failures
+    WebDriverWait(driver, 5).until(lambda d: d.execute_script(
+        "return document.getAnimations().every(a => a.playState !== 'running')"
+    ))
 
     # inject axe into the page and run it
     axe = Axe(driver)

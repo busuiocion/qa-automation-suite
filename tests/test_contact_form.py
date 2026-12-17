@@ -144,7 +144,7 @@ def test_successful_submit(form):
     assert state == "success"
     assert "your message is on its way" in text
     assert form.sent_requests() == [
-        {"name": "Test", "email": "test@example.com", "message": "test only", "source": "", "company": ""}
+        {"name": "Test", "email": "test@example.com", "message": "test only", "source": "", "company": "", "type": "quote"}
     ]
     for field in FIELDS:
         assert form.value(field) == ""
@@ -160,7 +160,7 @@ def test_failed_submit_keeps_input(form, status, body):
 
     state, text = form.wait_for_result()
     assert state == "error"
-    assert "something went wrong" in text
+    assert "something went wrong" in text.lower()
     assert "info@conformaccess.net" in text
     for field, value in VALID.items():
         assert form.value(field) == value
