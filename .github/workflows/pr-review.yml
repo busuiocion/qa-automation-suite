@@ -8,10 +8,10 @@ on:
 jobs:
   review:
     runs-on: ubuntu-latest
-    # read only, it can comment but never push
+    # can read code and write PR comments, can't push
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: write
       issues: read
       id-token: write
     steps:
@@ -19,9 +19,20 @@ jobs:
         with:
           fetch-depth: 1
 
-      # claude reviews the diff and leaves inline comments, sonnet keeps usage down
+      # own prompt so it always leaves a summary, even when everything looks fine
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git"
-          plugins: "code-review@claude-plugins-official"
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request in a pytest + Selenium + requests test automation repo.
+            Look for: bugs, flaky waits or sleeps, weak or missing asserts, tests that depend on each other,
+            hardcoded urls instead of config, leaked secrets, and anything that would break CI.
+
+            Use gh pr diff and gh pr view to read the changes.
+            Leave an inline comment on each real issue you find.
+            Always finish with one summary comment using gh pr comment, even if you found nothing.
+            Start it with "No issues found." or "Found N issues." and keep it short.
+          claude_args: '--model sonnet --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"'
