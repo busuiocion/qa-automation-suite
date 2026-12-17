@@ -3,12 +3,13 @@ from config import API_URL
 
 # shared http setup for every api client
 class BaseClient:
+    base_url = API_URL
     resource = ""
 
     def __init__(self, session, timeout=10):
         self.session = session
         self.timeout = timeout
-        self.url = f"{API_URL}/{self.resource}"
+        self.url = f"{self.base_url}/{self.resource}"
 
     # every request goes through here, so timeout and url are never forgotten
     def _request(self, method, path="", **kwargs):
