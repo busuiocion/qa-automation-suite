@@ -21,6 +21,7 @@ def driver():
     yield browser
     browser.quit()
 
+
 # one http session for all API tests, reuses the connection so they run faster
 @pytest.fixture(scope="session")
 def api():

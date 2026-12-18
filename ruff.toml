@@ -1,0 +1,7 @@
+# long lines are fine for selectors and urls
+line-length = 120
+target-version = "py313"
+
+# E/F: errors and unused stuff, I: import order, B: common bug patterns
+[lint]
+select = ["E", "F", "I", "B"]

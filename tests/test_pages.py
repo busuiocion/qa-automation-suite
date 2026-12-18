@@ -1,6 +1,5 @@
 import pytest
 from selenium.webdriver.common.by import By
-
 from sitepages import BASE_URL, get_site_pages
 
 PAGES = get_site_pages()

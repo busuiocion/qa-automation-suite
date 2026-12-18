@@ -39,7 +39,7 @@ class ContactForm:
 
     # fill only what's passed in, anything else stays empty
     def fill(self, name="", email="", message=""):
-        for field_id, value in zip(FIELDS, (name, email, message)):
+        for field_id, value in zip(FIELDS, (name, email, message), strict=True):
             field = self.driver.find_element(By.ID, field_id)
             field.clear()
             if value:

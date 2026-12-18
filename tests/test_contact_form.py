@@ -144,7 +144,14 @@ def test_successful_submit(form):
     assert state == "success"
     assert "your message is on its way" in text
     assert form.sent_requests() == [
-        {"name": "Test", "email": "test@example.com", "message": "test only", "source": "", "company": "", "type": "quote"}
+        {
+            "name": "Test",
+            "email": "test@example.com",
+            "message": "test only",
+            "source": "",
+            "company": "",
+            "type": "quote",
+        }
     ]
     for field in FIELDS:
         assert form.value(field) == ""
