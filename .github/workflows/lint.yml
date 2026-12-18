@@ -1,0 +1,19 @@
+name: Lint
+
+# check style and common bugs on every push and PR
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      # ruff's own action runs ruff check, no python setup needed
+      - uses: astral-sh/ruff-action@v3
+
+      # fail if any file isn't formatted
+      - run: ruff format --check .
