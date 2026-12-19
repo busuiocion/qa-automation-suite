@@ -47,3 +47,6 @@ def test_menu_link_navigates_and_closes(home, driver):
 
     assert ServicesPage(driver).is_open()
     assert not home.nav.panel_visible()
+
+
+pytestmark = pytest.mark.ui

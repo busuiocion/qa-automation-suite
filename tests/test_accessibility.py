@@ -35,3 +35,6 @@ def test_no_axe_violations(driver, path, viewport):
         report += f"\n  {v['helpUrl']}"
 
     assert not violations, f"{path} ({viewport}): {len(violations)} violation(s){report}"
+
+
+pytestmark = pytest.mark.a11y

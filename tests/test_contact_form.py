@@ -172,3 +172,6 @@ def test_failed_submit_keeps_input(form, status, body):
     for field, value in VALID.items():
         assert form.value(field) == value
     assert form.submit_button().is_enabled()
+
+
+pytestmark = pytest.mark.ui
