@@ -1,8 +1,10 @@
 import os
 
 import pytest
+import pytest_html
 import requests
 from selenium import webdriver
+from selenium.common.exceptions import WebDriverException
 
 
 # one chrome per test, closed even if the test fails
@@ -28,3 +30,19 @@ def api():
     with requests.Session() as session:
         session.headers["Accept"] = "application/json"
         yield session
+
+
+# when a ui test fails, put a screenshot of the browser into the html report
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    driver = item.funcargs.get("driver")
+    if report.when == "call" and report.failed and driver:
+        extras = getattr(report, "extras", [])
+        # browser can already be dead here, don't let that hide the real failure
+        try:
+            extras.append(pytest_html.extras.png(driver.get_screenshot_as_base64()))
+        except WebDriverException:
+            pass
+        report.extras = extras
