@@ -1,6 +1,7 @@
 import os
-import pytest_html
+
 import pytest
+import pytest_html
 import requests
 from selenium import webdriver
 
