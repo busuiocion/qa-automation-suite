@@ -5,6 +5,8 @@ from config import BASE_URL
 from tests.links import internal_links
 from tests.sitepages import get_site_pages
 
+pytestmark = pytest.mark.links
+
 PAGES = get_site_pages()
 
 
