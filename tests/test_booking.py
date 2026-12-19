@@ -33,6 +33,7 @@ def booking_id(booker, token):
 
 
 # created booking reads back exactly as sent
+@pytest.mark.smoke
 def test_create_booking(booker, booking_id):
     r = booker.get(booking_id)
     assert r.status_code == 200
@@ -70,3 +71,6 @@ def test_update_with_bad_token_forbidden(booker, booking_id):
 def test_delete_booking(booker, booking_id, token):
     assert booker.delete(booking_id, token).status_code == 201
     assert booker.get(booking_id).status_code == 404
+
+
+pytestmark = pytest.mark.api

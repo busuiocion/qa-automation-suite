@@ -30,3 +30,6 @@ def test_enter_key_opens_item(home):
     first = home.faq.items()[0]
     home.faq.press_enter(first)
     assert home.faq.is_open(first)
+
+
+pytestmark = pytest.mark.ui

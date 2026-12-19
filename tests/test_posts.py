@@ -15,6 +15,7 @@ def posts(api):
 
 
 # response matches the post contract
+@pytest.mark.smoke
 def test_get_post_matches_schema(posts):
     r = posts.get(1)
     assert r.status_code == 200
@@ -64,3 +65,6 @@ def test_delete_post(posts):
 @pytest.mark.parametrize("post_id", [0, 101, "abc", -1])
 def test_missing_post_returns_404(posts, post_id):
     assert posts.get(post_id).status_code == 404
+
+
+pytestmark = pytest.mark.api

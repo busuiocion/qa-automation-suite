@@ -10,6 +10,7 @@ def users(api):
 
 
 # known user comes back with the right data
+@pytest.mark.smoke
 def test_get_user(users):
     r = users.get(1)
     assert r.status_code == 200
@@ -40,3 +41,6 @@ def test_user_posts_match_posts_filter(users, api):
 def test_user_response_time(users):
     r = users.get(1)
     assert r.elapsed.total_seconds() < 2
+
+
+pytestmark = pytest.mark.api

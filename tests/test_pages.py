@@ -29,3 +29,6 @@ def test_page_basics(driver, path):
     if driver.find_elements(By.TAG_NAME, "nav"):
         skip = driver.find_elements(By.CSS_SELECTOR, "a.skip-link")
         assert skip, f"{path}: has a nav but no skip link"
+
+
+pytestmark = pytest.mark.ui
