@@ -1,0 +1,35 @@
+name: Nightly
+
+# full suite every night at 5am Seattle time, or by hand from the Actions tab
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # everything, quarantine included, retry twice so flaky tests show up as reruns
+      - name: Run full suite
+        run: pytest -v -n auto --reruns 2 --reruns-delay 2 --html=report.html --self-contained-html
+
+      # keep the report for two weeks
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-report
+          path: report.html
+          retention-days: 14

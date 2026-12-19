@@ -12,6 +12,8 @@ from selenium.common.exceptions import WebDriverException
 def driver():
     options = webdriver.ChromeOptions()
     options.add_argument("--window-size=1280,900")
+    # turn off animations so axe never checks text mid fade-in
+    options.add_argument("--force-prefers-reduced-motion")
 
     # github runner has no display, so run headless there
     if os.getenv("CI"):
