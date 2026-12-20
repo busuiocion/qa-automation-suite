@@ -1,0 +1,73 @@
+name: CI Triage
+
+# when Tests fails on a PR, work out why and comment on the PR
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+
+jobs:
+  triage:
+    # only failed runs from PRs in this repo, never from forks
+    if: >
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      issues: read
+      id-token: write
+    steps:
+      # the PR's code, so the agent can read the tests that failed
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # html report from the failed run
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-report
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      # scripts do the data work: failed tests, screenshots, end of the failed log
+      - name: Prepare failure data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/extract_failures.py report.html triage
+          gh run view ${{ github.event.workflow_run.id }} --log-failed | tail -n 300 > triage/failed.log
+
+      # claude only judges and writes the comment
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+
+            Tests failed on this pull request. Work out why.
+
+            Inputs:
+            - triage/failures.md: each failed test with its error
+            - triage/failure_*.png: browser screenshots at the moment of failure, look at them
+            - triage/failed.log: end of the CI log
+            Read the failing test files and page objects in the repo for context.
+
+            For each failed test pick one:
+            - SITE BUG: the site or API really behaves wrong
+            - OUTDATED TEST: the site changed on purpose, the test or locator needs updating
+            - FLAKY: timing, animation or network blip, likely passes on rerun
+            - CI PROBLEM: install, browser or config failure
+
+            Give the evidence (what in the error or screenshot shows it) and a concrete fix.
+            Post exactly one comment with gh pr comment, starting with "## CI triage".
+            One short block per failed test. Do not change any files.
+          claude_args: '--model sonnet --max-turns 15 --allowedTools "Read,Glob,Grep,Bash(gh pr comment:*)"'
