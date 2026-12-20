@@ -14,6 +14,9 @@ Practice project for test automation in Python. UI, API and accessibility tests,
   - JSONPlaceholder: full CRUD, PUT vs PATCH, JSON schema contract checks, 404s, nested resources, response time
   - restful-booker: token auth, a fresh booking per test with cleanup, rejects bad passwords and bad tokens
 - Every PR runs the tests and an automated code review in GitHub Actions
+- Pipeline: ruff lint and format check, tests run in parallel with pytest-xdist (full suite in under a minute), HTML report with a screenshot on every UI failure
+- Nightly full run at 13:00 UTC with retries for flaky tests, quarantine marker keeps known-flaky tests off PRs
+- Test markers: `smoke`, `api`, `ui`, `a11y`, `links`, `quarantine`
 
 ## Layout
 
@@ -41,6 +44,15 @@ Some useful variations:
 CI=true pytest -v                       # headless, same as GitHub Actions
 pytest tests/test_contact_form.py -v    # one file
 BASE_URL=https://staging.example.com pytest   # another environment
+```
+
+Run a slice of the suite:
+
+```bash
+pytest -m smoke        # quick check, under a minute
+pytest -m api          # api only, no browser
+pytest -n auto         # everything, in parallel
+pytest --html=report.html --self-contained-html   # with the html report
 ```
 
 ## Notes
