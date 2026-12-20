@@ -10,9 +10,16 @@ from pathlib import Path
 def extract(report_path, out_dir):
     out = Path(out_dir)
     out.mkdir(exist_ok=True)
-    page = Path(report_path).read_text()
-    blob = re.search(r'data-jsonblob="([^"]*)"', page).group(1)
-    data = json.loads(html.unescape(blob))
+    report = Path(report_path)
+
+    # no report, or no data in it (run crashed early): leave a note, the agent still has the log
+    match = None
+    if report.exists():
+        match = re.search(r'data-jsonblob="([^"]*)"', report.read_text(encoding="utf-8"))
+    if not match:
+        (out / "failures.md").write_text("No usable html report, use triage/failed.log.\n", encoding="utf-8")
+        return 0
+    data = json.loads(html.unescape(match.group(1)))
 
     lines = []
     count = 0
@@ -30,7 +37,7 @@ def extract(report_path, out_dir):
                     shot.write_bytes(base64.b64decode(extra["content"].split(",", 1)[-1]))
                     lines.append(f"Screenshot: {shot.name}\n")
 
-    (out / "failures.md").write_text("\n".join(lines) or "No failed tests in the report.\n")
+    (out / "failures.md").write_text("\n".join(lines) or "No failed tests in the report.\n", encoding="utf-8")
     return count
 
 
