@@ -14,6 +14,9 @@ Practice project for test automation in Python. UI, API and accessibility tests,
   - JSONPlaceholder: full CRUD, PUT vs PATCH, JSON schema contract checks, 404s, nested resources, response time
   - restful-booker: token auth, a fresh booking per test with cleanup, rejects bad passwords and bad tokens
 - Every PR runs the tests and an automated code review in GitHub Actions
+- Pipeline: ruff lint and format check, tests run in parallel with pytest-xdist (full suite in under a minute), HTML report with a screenshot on every UI failure
+- Nightly full run at 13:00 UTC with retries for flaky tests, quarantine marker keeps known-flaky tests off PRs
+- Test markers: `smoke`, `api`, `ui`, `a11y`, `links`, `quarantine`
 
 ## Layout
 
@@ -57,6 +60,3 @@ pytest --html=report.html --self-contained-html   # with the html report
 - The contact form tests never send a real message. They only submit invalid data or use a stubbed request.
 - axe only catches part of accessibility issues, so this doesn't replace manual testing with a keyboard and screen readers.
 - To add a test case for invalid emails, add a line to `tests/data/invalid_emails.json`.
-- Pipeline: ruff lint and format check, tests run in parallel with pytest-xdist (full suite in under a minute), HTML report with a screenshot on every UI failure
-- Nightly full run at 13:00 UTC with retries for flaky tests, quarantine marker keeps known-flaky tests off PRs
-- Test markers: `smoke`, `api`, `ui`, `a11y`, `links`, `quarantine`
