@@ -41,10 +41,14 @@ jobs:
 
       # scripts do the data work: failed tests, screenshots, end of the failed log
       - name: Prepare failure data
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-            mkdir -p triage
-            gh run view ${{ github.event.workflow_run.id }} --log-failed | tail -n 300 > triage/failed.log
-            python scripts/extract_failures.py report.html triage || echo "extract failed, agent will use the log"
+          mkdir -p triage
+          gh run view ${{ github.event.workflow_run.id }} --log-failed > triage/full.log \
+            || echo "could not fetch the CI log" > triage/full.log
+          tail -n 300 triage/full.log > triage/failed.log
+          python scripts/extract_failures.py report.html triage || echo "extract failed, agent will use the log"
 
       # claude only judges and writes the comment, and can only comment on this PR
       - uses: anthropics/claude-code-action@v1
@@ -75,3 +79,4 @@ jobs:
             Post exactly one comment with gh pr comment, starting with "## CI triage".
             One short block per failed test. Do not change any files.
           claude_args: '--model sonnet --max-turns 15 --allowedTools "Read,Glob,Grep,Bash(gh pr comment ${{ github.event.workflow_run.pull_requests[0].number }}:*)"'
+          
