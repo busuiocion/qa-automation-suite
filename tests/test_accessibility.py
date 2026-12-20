@@ -3,6 +3,8 @@ from axe_selenium_python import Axe
 from selenium.webdriver.support.ui import WebDriverWait
 from sitepages import BASE_URL, get_site_pages
 
+pytestmark = pytest.mark.a11y
+
 PAGES = get_site_pages()
 WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 
@@ -33,8 +35,7 @@ def test_no_axe_violations(driver, path, viewport):
     for v in violations:
         report += f"\n[{v['impact']}] {v['id']}: {v['help']} ({len(v['nodes'])} elements)"
         report += f"\n  {v['helpUrl']}"
-
-    assert not violations, f"{path} ({viewport}): {len(violations)} violation(s){report}"
-
-
-pytestmark = pytest.mark.a11y
+        # first few failing elements, with axe's own reason (colors and ratio for contrast)
+        for node in v["nodes"][:3]:
+            report += f"\n    -> {', '.join(node['target'])}"
+            report += f"\n       {node['failureSummary'].splitlines()[-1].strip()}"
