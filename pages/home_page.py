@@ -10,7 +10,7 @@ class HomePage(BasePage):
     path = "/"
 
     # locators, all in one place
-    NAV_SERVICES = (By.CSS_SELECTOR, "nav[aria-label='Primary'] a[href='/services']")
+    NAV_SERVICEZ = (By.CSS_SELECTOR, "nav[aria-label='Primary'] a[href='/services']")
     HEADING = (By.TAG_NAME, "h1")
 
     # sections that only live on the homepage
